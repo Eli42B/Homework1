@@ -1,0 +1,175 @@
+---
+title: "HW 1 For Loops, Functions"
+author: "ElizabethBraatz"
+date: "2025-09-05"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+## HW 1 Logistic Regression 
+
+**Problem**
+
+The continuous time logistic population growth equation is:
+
+$$ Nt = \frac{K}{(\frac{K - N0}{N0})*e^{-rNt} + 1} $$ 
+where: Nt is the population size at time t, K is the carrying capacity, r is the intrinsic rate of increase, and
+N0 is the initial population size.
+
+**Assume:**
+K = 1,000
+r = 0.1
+N0 = 1
+
+**Objective 1**
+Create two vectors (or a two-column matrix) containing: (1) years 1950 to 2025 and (2) the predicted
+population size for each year
+Useful functions: seq()
+
+*Work behind Answer* 
+
+Setting up the R file 
+
+```{r}
+rm(list = ls(all = TRUE)) #blanks out your values 
+getwd()
+setwd("~/School/2025 Semester 1/ZOO800 Stats/Homework Assignments/HW 1 Logistic Growth")
+```
+
+Populating the date column 
+
+```{r}
+dates = seq(from = 1950, to = 2025) #create a sequence 
+
+```
+
+Create an empty vector where we will place our values
+
+```{r}
+values = c() 
+```
+
+Test out the Equation and make sure that we have written it out properly and it works (Nt when t = 0 should be 1, Nt when t = 10000 should be 1000)
+```{r}
+K = 1000
+r = 0.0005 
+N0 = 1 
+t = 0
+e = 2.71828
+Nt = K/((((K-N0)/N0)*(e^(-r*N0*t)))+1)
+Nt  #yep this works
+```
+
+Create a function that plugs in all the numbers from above, but whose t value (for time) changes 
+
+```{r}
+return_value <- function(t) {
+   return(1000/((((1000-1)/1)*(2.71828^(-0.0005*1000*t)))+1))
+}
+```
+
+Use a for loop to iterate through your dates and add 1 to the time each iteration 
+
+```{r}
+for (date in dates) {
+  values <- c(values, return_value(t))
+  t <- t + 1
+}
+```
+
+*Final answer for Q1*
+```{r}
+d = data.frame(dates, values)
+print(d)
+```
+
+**Objective 2**
+
+Plot on the same graph (i.e., two lines):
+(1) the population size over time for the model above and
+(2) thepopulation size over time for a population with the same carrying capacity and initial size but double the
+intrinsic rate of increase. 
+
+Note: plot only the years 1950 to 2000. Label axes in a readable font size and
+add a legend to help distinguish the two lines.
+Useful functions: plot(), lines(), legend()
+
+*Work behind answer*
+
+We need to add the new data concatonated on to the existing columns, with a new column 'r' to indicate the rate of increase. Also, we need to only do 
+
+```{r}
+#Redoing everything from 1950 to 2000, r = 0.0005  
+dates = seq(from = 1950, to = 2000)
+values = c() 
+t = 0 
+return_value <- function(t) {
+   return(1000/((((1000-1)/1)*(2.71828^(-0.0005*1000*t)))+1))
+}
+for (date in dates) {
+  values <- c(values, return_value(t))
+  t <- t + 1
+}
+
+#Redoing everything from 1950 to 2000, r = 0.001 
+dates2 = rep(seq(from = 1950, to = 2000),2) #create a sequence with double the dates from 1950 to 2000 
+return_value2 <- function(t) {
+   return(1000/((((1000-1)/1)*(2.71828^(-0.001*1000*t)))+1))
+} #create a new function with the doubled rate 
+t = 0 #reset t = 0 
+values2 = c() #create a new empty vector for our new population
+for (date in dates) { 
+  values2 = c(values2,return_value2(t))
+  t = t + 1 
+} #loop the new equatoin 
+
+#Concatonating the two types of values 
+population = c(values,values2)
+
+#Creating a new dataframe with the dates and concatonated values 
+d2 = data.frame(dates2,population)
+r = c(rep(0.0005,51),rep(0.001,51))
+d2$r = r
+d2$r = as.factor(d2$r)
+
+#This is what the dataframe now looks like 
+print(d2)
+
+```
+
+
+Now we can start setting up for graphing. First, We need to call in some libraries. 
+
+```{r}
+#install.packages("tidyverse") #tidyverse includes ggplot2
+library(tidyverse)
+#install.packages("ggthemes")
+library(ggthemes)
+```
+
+Let's make this graph 
+```{r}
+ggplot(
+  data = d2, 
+  mapping = aes(x = dates2, y = population, color = r)
+  ) + 
+  geom_point(aes()) + 
+  labs(
+    title = "Population Size over Time",
+    subtitle = "With varying rates of increase", 
+    x = "Dates (Year)",
+    y = "Population Size (# individuals)", 
+  ) + 
+  scale_color_colorblind()
+```
+
+And save our graph 
+
+```{r}
+ggsave(filename = "population_graph.png", width = NA, height = 1000, units = c("px"))
+```
+
